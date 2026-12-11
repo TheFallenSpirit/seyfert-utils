@@ -1,7 +1,7 @@
 {
 	"name": "@fallencodes/seyfert-utils",
 	"type": "module",
-	"version": "1.8.8",
+	"version": "1.9.0",
 	"license": "MIT",
 	"description": "A collection of various utility/helper code I use in my Seyfert projects.",
 	"main": "build/index.js",
@@ -50,6 +50,6 @@
 		"typescript": "^7.0.2"
 	},
 	"peerDependencies": {
-		"seyfert": ">=5.0.0-dev-0 <6.0.0"
+		"seyfert": ">=5.0.0-dev-0 <7.0.0"
 	}
 }
