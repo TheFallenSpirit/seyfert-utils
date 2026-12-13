@@ -1,8 +1,8 @@
 import { DiscordSnowflake, Snowflake } from '@sapphire/snowflake';
 import { customAlphabet } from 'nanoid';
 import { length, slice } from 'multibyte';
-import { User, AnyContext, GuildMember } from 'seyfert';
-import { APIRoleColors } from 'seyfert/lib/types/index.js';
+import { User, AnyContext, GuildMember, UsingClient, TopLevelBuilders, Message } from 'seyfert';
+import { APIRoleColors, APITopLevelComponent, ComponentType } from 'seyfert/lib/types/index.js';
 import { ObjectToLower } from 'seyfert/lib/common/index.js';
 
 /* Sanitises a string, disabling all simple Discord markdown by prepending "\". */
@@ -125,4 +125,40 @@ export function isInstalled(context: AnyContext): boolean {
 	if (guildId && guildId !== '0') return true;
 	
 	return false;
+};
+
+/* Returns either a user or guild member with the provided user ID and guild ID. */
+export async function resolveUserOrMember(client: UsingClient, userId: string, guildId: string): Promise<User | GuildMember> {
+	let userOrMember: User | GuildMember | undefined = client.cache.members?.get(userId, guildId);
+	if (!userOrMember) userOrMember = await client.users.fetch(userId);
+	return userOrMember;
+};
+
+interface ReturnTypeMap {
+	['api']: APITopLevelComponent[];
+	['builders']: TopLevelBuilders[];
+}
+
+/* Disables all components inside action rows */
+export function disableAllComponents<T extends keyof ReturnTypeMap>(message: Message, returnType: keyof ReturnTypeMap): ReturnTypeMap[T] {
+	let components = Array.from(message.components);
+
+	for (const component of components) {
+		if (component.data.type !== ComponentType.ActionRow) continue;
+
+		const index = components.indexOf(component);
+		const subComponents = component.data.components;
+
+		for (const subComponent of subComponents) {
+			if (subComponent.type === ComponentType.TextInput) continue;
+			const subIndex = subComponents.indexOf(subComponent);
+			subComponents[subIndex] = { ...subComponent, disabled: true };
+		};
+
+		component.data = { ...component.data, components: subComponents };
+		components[index] = component;
+	};
+
+	if (returnType === 'api') return components.map((c) => c.toJSON()) as ReturnTypeMap[T];
+	return components.map((c) => c.toBuilder()) as ReturnTypeMap[T];
 };
