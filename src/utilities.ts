@@ -150,7 +150,7 @@ export function disableAllComponents<T extends keyof ReturnTypeMap>(message: Mes
 		const subComponents = component.data.components;
 
 		for (const subComponent of subComponents) {
-			if (subComponent.type === ComponentType.TextInput) continue;
+			if (!('disabled' in subComponent)) continue;
 			const subIndex = subComponents.indexOf(subComponent);
 			subComponents[subIndex] = { ...subComponent, disabled: true };
 		};
