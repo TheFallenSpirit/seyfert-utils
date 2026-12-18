@@ -1,6 +1,7 @@
-import { Label, Modal, StringSelectMenu, TextInput, FileUpload, RadioGroup, CheckboxGroup, ChannelSelectMenu, RoleSelectMenu } from 'seyfert';
+import { Label, Modal, StringSelectMenu, TextInput, FileUpload, RadioGroup, CheckboxGroup, ChannelSelectMenu, RoleSelectMenu, ColorPicker } from 'seyfert';
 import { TextInputStyle, APISelectMenuOption, ChannelType, SelectMenuDefaultValueType, FileUploadType } from 'seyfert/lib/types/index.js';
 import { truncateString } from '../utilities.js';
+import { ColorResolvable } from 'seyfert/lib/common/index.js';
 
 interface ModalData {
     title: string;
@@ -189,4 +190,22 @@ export function createChannelSelect(data: ChannelSelectData) {
         channel_types: data.channelTypes,
         default_values: data.defaultValues?.map((id) => ({ id, type: SelectMenuDefaultValueType.Channel }))
     }));
+};
+
+interface ColorPickerData {
+    label: string;
+    default?: ColorResolvable;
+    customId?: string;
+    required?: boolean;
+    description?: string;
+}
+
+export function createColorPicker(data: ColorPickerData) {
+    return new Label({
+        label: data.label,
+        description: data.description
+    }).setComponent(new ColorPicker({
+        required: data.required,
+        custom_id: data.customId
+    }).setDefault(data.default));
 };
